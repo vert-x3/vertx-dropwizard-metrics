@@ -1214,10 +1214,12 @@ public class MetricsTest extends MetricsTestBase {
     server.requestHandler(req -> {});
     server.listen().await(20, TimeUnit.SECONDS);
     HttpClientAgent client = vertx.createHttpClient(new HttpClientOptions());
+    String clientBaseName = metricsService.getBaseName(client);
     NetServer nServer = vertx.createNetServer(new NetServerOptions().setPort(1234));
     nServer.connectHandler(conn -> {});
     nServer.listen().await(20, TimeUnit.SECONDS);
     NetClient nClient = vertx.createNetClient(new NetClientOptions());
+    String nClientBaseName = metricsService.getBaseName(nClient);
     DatagramSocket sock = vertx.createDatagramSocket(new DatagramSocketOptions());
     EventBus eb = vertx.eventBus();
     assertFalse(metricsService.getMetricsSnapshot(vertx).isEmpty());
@@ -1230,9 +1232,9 @@ public class MetricsTest extends MetricsTestBase {
     vertx.close().await(20, TimeUnit.SECONDS);
     assertTrue(metricsService.getMetricsSnapshot(vertx).isEmpty());
     assertTrue(metricsService.getMetricsSnapshot(server).isEmpty());
-    assertTrue(metricsService.getMetricsSnapshot(client).isEmpty());
+    assertTrue(metricsService.getMetricsSnapshot(clientBaseName).isEmpty());
     assertTrue(metricsService.getMetricsSnapshot(nServer).isEmpty());
-    assertTrue(metricsService.getMetricsSnapshot(nClient).isEmpty());
+    assertTrue(metricsService.getMetricsSnapshot(nClientBaseName).isEmpty());
     assertTrue(metricsService.getMetricsSnapshot(sock).isEmpty());
     assertTrue(metricsService.getMetricsSnapshot(eb).isEmpty());
     vertx = null;
